@@ -1,29 +1,77 @@
 import axiosInstance from './axios';
-import { ApiResponse } from '../../types/api.types';
-import { Supplier, SupplierFormData } from '../../types/supplier.types';
+
+export interface Supplier {
+  supplier_id: number;
+  name: string;
+  contact_person: string | null;
+  email: string | null;
+  phone: string | null;
+  address: string | null;
+  is_active: boolean;
+  created_at: string;
+}
+
+export interface SupplierFormData {
+  name: string;
+  contact_person?: string;
+  email?: string;
+  phone?: string;
+  address?: string;
+}
 
 export const supplierService = {
   // Get all suppliers
-  getAll: async (): Promise<ApiResponse<Supplier[]>> => {
-    const response = await axiosInstance.get('/suppliers');
-    return response.data;
+  getAll: async () => {
+    try {
+      const response = await axiosInstance.get('/suppliers');
+      return response.data;
+    } catch (error) {
+      console.error('Get suppliers error:', error);
+      throw error;
+    }
+  },
+
+  // Get supplier by ID
+  getById: async (id: number) => {
+    try {
+      const response = await axiosInstance.get(`/suppliers/${id}`);
+      return response.data;
+    } catch (error) {
+      console.error('Get supplier error:', error);
+      throw error;
+    }
   },
 
   // Create supplier
-  create: async (data: SupplierFormData): Promise<ApiResponse<Supplier>> => {
-    const response = await axiosInstance.post('/suppliers', data);
-    return response.data;
+  create: async (data: SupplierFormData) => {
+    try {
+      const response = await axiosInstance.post('/suppliers', data);
+      return response.data;
+    } catch (error) {
+      console.error('Create supplier error:', error);
+      throw error;
+    }
   },
 
   // Update supplier
-  update: async (id: number, data: Partial<SupplierFormData>): Promise<ApiResponse<Supplier>> => {
-    const response = await axiosInstance.put(`/suppliers/${id}`, data);
-    return response.data;
+  update: async (id: number, data: Partial<SupplierFormData>) => {
+    try {
+      const response = await axiosInstance.put(`/suppliers/${id}`, data);
+      return response.data;
+    } catch (error) {
+      console.error('Update supplier error:', error);
+      throw error;
+    }
   },
 
-  // Delete supplier (soft delete)
-  delete: async (id: number): Promise<ApiResponse<null>> => {
-    const response = await axiosInstance.delete(`/suppliers/${id}`);
-    return response.data;
-  },
+  // Delete supplier
+  delete: async (id: number) => {
+    try {
+      const response = await axiosInstance.delete(`/suppliers/${id}`);
+      return response.data;
+    } catch (error) {
+      console.error('Delete supplier error:', error);
+      throw error;
+    }
+  }
 };

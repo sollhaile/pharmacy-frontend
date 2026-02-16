@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import {
   CurrencyDollarIcon,
   CubeIcon,
@@ -6,6 +7,7 @@ import {
   BeakerIcon,
   ExclamationTriangleIcon,
   ChartBarIcon,
+  ArrowRightIcon,
 } from '@heroicons/react/24/outline';
 import { dashboardService, DashboardSummary, InventoryInsights } from '../../services/api/dashboard.service';
 import Card from '../../components/common/Card';
@@ -23,6 +25,7 @@ import {
 import toast from 'react-hot-toast';
 
 const Dashboard: React.FC = () => {
+  const navigate = useNavigate();
   const [loading, setLoading] = useState(true);
   const [summary, setSummary] = useState<DashboardSummary | null>(null);
   const [inventory, setInventory] = useState<InventoryInsights | null>(null);
@@ -35,13 +38,13 @@ const Dashboard: React.FC = () => {
     try {
       setLoading(true);
       
-      // Fetch both dashboard summary and inventory insights in parallel
       const [summaryRes, inventoryRes] = await Promise.all([
         dashboardService.getSummary(),
         dashboardService.getInventoryInsights()
       ]);
 
       if (summaryRes.success && summaryRes.data) {
+        console.log('Dashboard Summary:', summaryRes.data);
         setSummary(summaryRes.data);
       }
 
@@ -86,6 +89,11 @@ const Dashboard: React.FC = () => {
   const chartData = summary?.sales_chart?.length ? summary.sales_chart : generateSampleChartData();
   const hasSalesData = chartData.some(d => d.total > 0);
 
+  // Card click handlers
+  const handleCardClick = (path: string) => {
+    navigate(path);
+  };
+
   const stats = [
     {
       name: 'Total Stock Value',
@@ -95,6 +103,8 @@ const Dashboard: React.FC = () => {
       iconBg: 'bg-blue-100',
       iconColor: 'text-blue-600',
       format: 'currency',
+      path: '/inventory',
+      description: 'View detailed inventory valuation',
     },
     {
       name: 'Low Stock Items',
@@ -104,6 +114,8 @@ const Dashboard: React.FC = () => {
       iconBg: 'bg-yellow-100',
       iconColor: 'text-yellow-600',
       format: 'number',
+      path: '/medicines?filter=low-stock',
+      description: 'View medicines that need reordering',
     },
     {
       name: 'Expiring Soon',
@@ -113,6 +125,8 @@ const Dashboard: React.FC = () => {
       iconBg: 'bg-red-100',
       iconColor: 'text-red-600',
       format: 'number',
+      path: '/inventory/batches?filter=expiring',
+      description: 'View batches expiring soon',
     },
     {
       name: 'Total Medicines',
@@ -122,6 +136,8 @@ const Dashboard: React.FC = () => {
       iconBg: 'bg-purple-100',
       iconColor: 'text-purple-600',
       format: 'number',
+      path: '/medicines',
+      description: 'View all medicines',
     },
     {
       name: 'Total Customers',
@@ -131,6 +147,8 @@ const Dashboard: React.FC = () => {
       iconBg: 'bg-green-100',
       iconColor: 'text-green-600',
       format: 'number',
+      path: '/customers',
+      description: 'View all customers',
     },
     {
       name: 'Today\'s Sales',
@@ -140,6 +158,8 @@ const Dashboard: React.FC = () => {
       iconBg: 'bg-emerald-100',
       iconColor: 'text-emerald-600',
       format: 'currency',
+      path: '/sales',
+      description: 'View today\'s sales',
     },
   ];
 
@@ -161,34 +181,44 @@ const Dashboard: React.FC = () => {
         </p>
       </div>
 
-      {/* Stats Grid */}
+      {/* Stats Grid - Clickable Cards */}
       <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
         {stats.map((stat) => (
-          <Card key={stat.name} className="relative overflow-hidden">
-            <div className="flex flex-col h-full">
-              <div className="flex items-start justify-between">
-                <div className={`p-2 rounded-lg ${stat.iconBg}`}>
-                  <stat.icon className={`w-5 h-5 ${stat.iconColor}`} />
-                </div>
+          <div
+            key={stat.name}
+            onClick={() => handleCardClick(stat.path)}
+            className="cursor-pointer transform transition-all duration-200 hover:scale-105 hover:shadow-lg"
+          >
+            <Card className="relative overflow-hidden group">
+              <div className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity">
+                <ArrowRightIcon className="w-4 h-4 text-gray-400" />
               </div>
-              <div className="mt-3">
-                <p className="text-sm font-medium text-gray-500 truncate">
-                  {stat.name}
-                </p>
-                <p className="mt-1 text-xl font-semibold text-gray-900">
-                  {stat.format === 'currency' 
-                    ? formatCurrency(stat.value as number)
-                    : formatNumber(stat.value as number)
-                  }
-                </p>
-                {stat.subtext && (
+              <div className="flex flex-col h-full">
+                <div className="flex items-start justify-between">
+                  <div className={`p-2 rounded-lg ${stat.iconBg}`}>
+                    <stat.icon className={`w-5 h-5 ${stat.iconColor}`} />
+                  </div>
+                </div>
+                <div className="mt-3">
+                  <p className="text-sm font-medium text-gray-500 truncate">
+                    {stat.name}
+                  </p>
+                  <p className="mt-1 text-xl font-semibold text-gray-900">
+                    {stat.format === 'currency' 
+                      ? formatCurrency(stat.value as number)
+                      : formatNumber(stat.value as number)
+                    }
+                  </p>
                   <p className="mt-1 text-xs text-gray-500">
                     {stat.subtext}
                   </p>
-                )}
+                  <p className="mt-2 text-xs text-blue-600 opacity-0 group-hover:opacity-100 transition-opacity">
+                    Click to view details →
+                  </p>
+                </div>
               </div>
-            </div>
-          </Card>
+            </Card>
+          </div>
         ))}
       </div>
 
@@ -252,6 +282,12 @@ const Dashboard: React.FC = () => {
                   Start making sales to see your revenue trends here. 
                   Visit the Sales page to create your first transaction.
                 </p>
+                <button
+                  onClick={() => navigate('/sales/checkout')}
+                  className="mt-4 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
+                >
+                  Create Sale
+                </button>
               </div>
             )}
           </div>
@@ -293,6 +329,12 @@ const Dashboard: React.FC = () => {
                 <p className="text-sm text-gray-500 text-center max-w-md">
                   Add medicines and batches to see your stock value breakdown by category.
                 </p>
+                <button
+                  onClick={() => navigate('/medicines')}
+                  className="mt-4 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
+                >
+                  Add Medicine
+                </button>
               </div>
             )}
           </div>
@@ -301,48 +343,52 @@ const Dashboard: React.FC = () => {
 
       {/* Expiring Soon Alert */}
       {inventory?.expiring_soon?.count ? inventory.expiring_soon.count > 0 && (
-        <Card className="bg-red-50 border border-red-200">
-          <div className="flex items-start gap-4">
-            <div className="p-2 bg-red-100 rounded-lg">
-              <BeakerIcon className="w-5 h-5 text-red-600" />
+        <div onClick={() => navigate('/inventory/batches?filter=expiring')} className="cursor-pointer">
+          <Card className="bg-red-50 border border-red-200 hover:bg-red-100 transition-colors">
+            <div className="flex items-start gap-4">
+              <div className="p-2 bg-red-100 rounded-lg">
+                <BeakerIcon className="w-5 h-5 text-red-600" />
+              </div>
+              <div className="flex-1">
+                <h3 className="text-sm font-medium text-red-800">
+                  Expiring Soon Alert
+                </h3>
+                <p className="mt-1 text-sm text-red-700">
+                  {inventory.expiring_soon.count} batch{inventory.expiring_soon.count > 1 ? 'es' : ''} expiring within 30 days.
+                  Total value at risk: {formatCurrency(inventory.expiring_soon.batches.reduce((sum, b) => sum + b.value, 0))}
+                </p>
+              </div>
+              <Badge variant="danger" size="sm">
+                Action Required
+              </Badge>
             </div>
-            <div className="flex-1">
-              <h3 className="text-sm font-medium text-red-800">
-                Expiring Soon Alert
-              </h3>
-              <p className="mt-1 text-sm text-red-700">
-                {inventory.expiring_soon.count} batch{inventory.expiring_soon.count > 1 ? 'es' : ''} expiring within 30 days.
-                Total value at risk: {formatCurrency(inventory.expiring_soon.batches.reduce((sum, b) => sum + b.value, 0))}
-              </p>
-            </div>
-            <Badge variant="danger" size="sm">
-              Action Required
-            </Badge>
-          </div>
-        </Card>
+          </Card>
+        </div>
       ) : null}
 
       {/* Low Stock Alert */}
       {summary?.counts?.low_stock ? summary.counts.low_stock > 0 && (
-        <Card className="bg-yellow-50 border border-yellow-200">
-          <div className="flex items-start gap-4">
-            <div className="p-2 bg-yellow-100 rounded-lg">
-              <ExclamationTriangleIcon className="w-5 h-5 text-yellow-600" />
+        <div onClick={() => navigate('/medicines?filter=low-stock')} className="cursor-pointer">
+          <Card className="bg-yellow-50 border border-yellow-200 hover:bg-yellow-100 transition-colors">
+            <div className="flex items-start gap-4">
+              <div className="p-2 bg-yellow-100 rounded-lg">
+                <ExclamationTriangleIcon className="w-5 h-5 text-yellow-600" />
+              </div>
+              <div className="flex-1">
+                <h3 className="text-sm font-medium text-yellow-800">
+                  Low Stock Alert
+                </h3>
+                <p className="mt-1 text-sm text-yellow-700">
+                  {summary.counts.low_stock} medicine{summary.counts.low_stock > 1 ? 's are' : ' is'} below reorder level.
+                  Please restock soon.
+                </p>
+              </div>
+              <Badge variant="warning" size="sm">
+                Action Required
+              </Badge>
             </div>
-            <div className="flex-1">
-              <h3 className="text-sm font-medium text-yellow-800">
-                Low Stock Alert
-              </h3>
-              <p className="mt-1 text-sm text-yellow-700">
-                {summary.counts.low_stock} medicine{summary.counts.low_stock > 1 ? 's are' : ' is'} below reorder level.
-                Please restock soon.
-              </p>
-            </div>
-            <Badge variant="warning" size="sm">
-              Action Required
-            </Badge>
-          </div>
-        </Card>
+          </Card>
+        </div>
       ) : null}
 
       {/* Top Selling Products */}
@@ -354,7 +400,11 @@ const Dashboard: React.FC = () => {
         <div className="space-y-4">
           {summary?.top_selling && summary.top_selling.length > 0 ? (
             summary.top_selling.map((product, index) => (
-              <div key={product.medicine_id} className="flex items-center justify-between">
+              <div
+                key={product.medicine_id}
+                onClick={() => navigate(`/medicines/${product.medicine_id}`)}
+                className="flex items-center justify-between cursor-pointer hover:bg-gray-50 p-2 rounded-lg transition-colors"
+              >
                 <div className="flex items-center gap-3">
                   <div className={`
                     w-8 h-8 rounded-full flex items-center justify-center text-sm font-medium
@@ -372,6 +422,11 @@ const Dashboard: React.FC = () => {
                     <p className="text-xs text-gray-500">
                       {formatNumber(product.total_quantity)} units sold
                     </p>
+                    {product.current_stock !== undefined && (
+                      <p className="text-xs text-gray-400">
+                        Current stock: {formatNumber(product.current_stock)} units
+                      </p>
+                    )}
                   </div>
                 </div>
                 <div className="text-right">

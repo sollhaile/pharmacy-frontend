@@ -6,7 +6,10 @@ import {
   UserCircleIcon,
   ChevronDownIcon,
   BellIcon,
+  ShoppingCartIcon,
 } from '@heroicons/react/24/outline';
+import { Link } from 'react-router-dom';
+import { useCart } from '../../context/CartContext';
 
 interface NavbarProps {
   onMenuClick: () => void;
@@ -14,9 +17,10 @@ interface NavbarProps {
 
 const Navbar: React.FC<NavbarProps> = ({ onMenuClick }) => {
   const user = JSON.parse(localStorage.getItem('user') || '{}');
+  const { totalItems } = useCart();
 
   return (
-    <nav className="bg-white border-b border-gray-200">
+    <nav className="bg-white border-b border-gray-200 sticky top-0 z-30">
       <div className="px-4 sm:px-6 lg:px-8">
         <div className="flex justify-between h-16">
           <div className="flex items-center">
@@ -29,6 +33,16 @@ const Navbar: React.FC<NavbarProps> = ({ onMenuClick }) => {
           </div>
 
           <div className="flex items-center gap-4">
+            {/* Cart Icon with Badge */}
+            <Link to="/sales/checkout" className="relative p-2 rounded-full text-gray-400 hover:text-gray-500 hover:bg-gray-100">
+              <ShoppingCartIcon className="w-5 h-5" />
+              {totalItems > 0 && (
+                <span className="absolute -top-1 -right-1 bg-blue-600 text-white text-xs font-bold rounded-full h-5 w-5 flex items-center justify-center">
+                  {totalItems}
+                </span>
+              )}
+            </Link>
+
             {/* Notifications */}
             <button className="p-2 rounded-full text-gray-400 hover:text-gray-500 hover:bg-gray-100">
               <BellIcon className="w-5 h-5" />

@@ -206,7 +206,7 @@ const Sales: React.FC = () => {
                     Phone: {customerInfo.phone} • Total Visits: {customerInfo.total_visits} • Last Visit: {new Date(customerInfo.last_visit).toLocaleDateString()}
                   </p>
                 </div>
-                <Badge variant="success" size="lg">
+                <Badge variant="success" size = "lg">
                   {sales.length} Transactions
                 </Badge>
               </div>

@@ -66,7 +66,7 @@ const Sidebar: React.FC<SidebarProps> = ({ collapsed, onToggle }) => {
             </div>
             {!collapsed && (
               <span className="text-lg font-semibold text-gray-900">
-                PharmaSys
+                Rise Pharmacy
               </span>
             )}
           </div>

@@ -2,6 +2,9 @@ import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-d
 import { Toaster } from 'react-hot-toast';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { ReactQueryDevtools } from '@tanstack/react-query-devtools';
+import { CartProvider } from './context/CartContext';
+
+
 
 // Layout
 import MainLayout from './components/layout/MainLayout';
@@ -19,39 +22,47 @@ import CheckoutSimple from './pages/sales/CheckoutSimple';
 import Invoice from './pages/sales/Invoice';
 import Reports from './pages/reports/Reports';
 import Login from './pages/auth/Login';
+import Wastage from './pages/inventory/Wastage';
+import WastagePage from './pages/inventory/Wastage';
+
+
 
 const queryClient = new QueryClient();
 
 function App() {
   return (
     <QueryClientProvider client={queryClient}>
-      <Router>
-        <Routes>
-          <Route path="/login" element={<Login />} />
-          <Route path="/" element={<MainLayout />}>
-            <Route index element={<Navigate to="/dashboard" replace />} />
-            <Route path="dashboard" element={<Dashboard />} />
-            <Route path="medicines">
-              <Route index element={<Medicines />} />
-              <Route path=":id" element={<MedicineDetail />} />
+      <CartProvider>
+        <Router>
+          <Routes>
+            <Route path="/login" element={<Login />} />
+            <Route path="/" element={<MainLayout />}>
+              <Route index element={<Navigate to="/dashboard" replace />} />
+              <Route path="dashboard" element={<Dashboard />} />
+              <Route path="medicines">
+                <Route index element={<Medicines />} />
+                <Route path=":id" element={<MedicineDetail />} />
+              </Route>
+              <Route path="inventory">
+                <Route index element={<Inventory />} />
+                <Route path="batches" element={<Batches />} />
+              </Route>
+              <Route path="customers" element={<Customers />} />
+              <Route path="suppliers" element={<Suppliers />} />
+              <Route path="sales">
+                <Route index element={<Sales />} />
+                <Route path="checkout" element={<CheckoutSimple />} />
+                <Route path="invoice/:invoiceNumber" element={<Invoice />} />
+              </Route>
+              <Route path="reports" element={<Reports />} />
+              <Route path="inventory/wastage" element={<Wastage />} />
+              <Route path="inventory/wastage" element={<WastagePage />} />
             </Route>
-            <Route path="inventory">
-              <Route index element={<Inventory />} />
-              <Route path="batches" element={<Batches />} />
-            </Route>
-            <Route path="customers" element={<Customers />} />
-            <Route path="suppliers" element={<Suppliers />} />
-            <Route path="sales">
-              <Route index element={<Sales />} />
-              <Route path="checkout" element={<CheckoutSimple />} />
-              <Route path="invoice/:invoiceNumber" element={<Invoice />} />
-            </Route>
-            <Route path="reports" element={<Reports />} />
-          </Route>
-        </Routes>
-      </Router>
-      <Toaster position="top-right" />
-      {process.env.NODE_ENV === 'development' && <ReactQueryDevtools />}
+          </Routes>
+        </Router>
+        <Toaster position="top-right" />
+        {process.env.NODE_ENV === 'development' && <ReactQueryDevtools />}
+      </CartProvider>
     </QueryClientProvider>
   );
 }
