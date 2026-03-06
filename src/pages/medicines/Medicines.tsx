@@ -198,8 +198,8 @@ const Medicines: React.FC = () => {
 
   const getExpiryStatusBadge = (days: number) => {
     if (days < 0) return <Badge variant="danger">Expired</Badge>;
-    if (days <= 30) return <Badge variant="danger">Critical</Badge>;
-    if (days <= 90) return <Badge variant="warning">Warning</Badge>;
+    if (days <= 90) return <Badge variant="danger">Critical</Badge>;
+    if (days <= 180) return <Badge variant="warning">Warning</Badge>;
     return <Badge variant="success">Good</Badge>;
   };
 

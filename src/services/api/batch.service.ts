@@ -43,10 +43,10 @@ export interface BatchFormData {
 // Helper function to calculate days until expiry
 const calculateDaysUntilExpiry = (expiryDate: string): number => {
   const today = new Date();
-  today.setHours(0, 0, 0, 0); // Reset time to start of day
+  today.setHours(0, 0, 0, 0);
   
   const expiry = new Date(expiryDate);
-  expiry.setHours(0, 0, 0, 0); // Reset time to start of day
+  expiry.setHours(0, 0, 0, 0);
   
   const diffTime = expiry.getTime() - today.getTime();
   const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
@@ -54,12 +54,15 @@ const calculateDaysUntilExpiry = (expiryDate: string): number => {
   return diffDays;
 };
 
-// Helper function to determine expiry status
+// Helper function to determine expiry status with new thresholds:
+// CRITICAL = ≤ 180 days (6 months)
+// WARNING = 181-365 days (6-12 months)
+// GOOD = > 365 days (1 year+)
 const getExpiryStatus = (days: number): 'GOOD' | 'WARNING' | 'CRITICAL' | 'EXPIRED' => {
   if (days < 0) return 'EXPIRED';
-  if (days <= 30) return 'CRITICAL';
-  if (days <= 90) return 'WARNING';
-  return 'GOOD';
+  if (days <= 180) return 'CRITICAL';     // 6 months or less = CRITICAL
+  if (days <= 365) return 'WARNING';      // 6-12 months = WARNING
+  return 'GOOD';                           // More than 1 year = GOOD
 };
 
 export const batchService = {
@@ -146,8 +149,8 @@ export const batchService = {
     }
   },
 
-  // Get expiring batches
-  getExpiring: async (days: number = 90) => {
+  // Get expiring batches (within next 180 days = 6 months)
+  getExpiring: async (days: number = 180) => {
     try {
       const response = await axiosInstance.get('/batches/expiring', { params: { days } });
       

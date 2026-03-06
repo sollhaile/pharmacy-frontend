@@ -56,7 +56,7 @@ const Batches: React.FC = () => {
     } else if (filter === 'critical') {
       filtered = filtered.filter(b => {
         const days = b.days_until_expiry || 0;
-        return days > 0 && days <= 30;
+        return days > 0 && days <= 180;
       });
     } else if (filter === 'expired') {
       filtered = filtered.filter(b => (b.days_until_expiry || 0) < 0);
@@ -96,7 +96,7 @@ const Batches: React.FC = () => {
 
   const getExpiryStatusBadge = (days: number) => {
     if (days < 0) return <Badge variant="danger">Expired</Badge>;
-    if (days <= 30) return <Badge variant="danger">Critical</Badge>;
+    if (days <= 180) return <Badge variant="danger">Critical</Badge>;
     if (days <= 90) return <Badge variant="warning">Warning</Badge>;
     return <Badge variant="success">Good</Badge>;
   };
@@ -112,7 +112,7 @@ const Batches: React.FC = () => {
   const getFilterTitle = () => {
     switch(filter) {
       case 'expiring': return 'Expiring Soon (30 days)';
-      case 'critical': return 'Critical Batches (1-30 days)';
+      case 'critical': return 'Critical Batches (1-180 days)';
       case 'expired': return 'Expired Batches';
       default: return 'All Batches';
     }
@@ -136,7 +136,7 @@ const Batches: React.FC = () => {
     const total = allBatches.length;
     const expiring = allBatches.filter(b => {
       const days = b.days_until_expiry || 0;
-      return days > 0 && days <= 30;
+      return days > 0 && days <= 180;
     }).length;
     const expired = allBatches.filter(b => (b.days_until_expiry || 0) < 0).length;
     
@@ -204,7 +204,7 @@ const Batches: React.FC = () => {
         </Link>
         <Link to="/inventory/batches?filter=critical" className="block">
           <Card className={`p-3 hover:shadow-md transition-shadow ${filter === 'critical' ? 'border-2 border-orange-500 bg-orange-50' : ''}`}>
-            <p className="text-sm font-medium text-gray-500">Critical (1-30 days)</p>
+            <p className="text-sm font-medium text-gray-500">Critical (1-180 days)</p>
             <p className="text-xl font-semibold text-orange-600">{counts.expiring}</p>
           </Card>
         </Link>

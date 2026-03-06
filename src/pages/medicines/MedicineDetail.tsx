@@ -150,10 +150,10 @@ const MedicineDetail: React.FC = () => {
     if (days <= 0) {
       return <Badge variant="danger">EXPIRED - {Math.abs(days)} days ago</Badge>;
     }
-    if (days <= 30) {
+    if (days <= 90) {
       return <Badge variant="danger">CRITICAL - {days} days left (Cannot sell)</Badge>;
     }
-    if (days <= 90) {
+    if (days <= 180) {
       return <Badge variant="warning">WARNING - {days} days left</Badge>;
     }
     return <Badge variant="success">GOOD - {days} days left</Badge>;
